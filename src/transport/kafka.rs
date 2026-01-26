@@ -22,6 +22,15 @@ pub struct KafkaConfig {
     pub batch_size: Option<u64>,
     /// Timeout for delivery report (ms)
     pub timeout_ms: u64,
+    /// SASL authentication protocol (e.g., "SASL_PLAINTEXT")
+    /// If None, PLAINTEXT is used (default)
+    pub security_protocol: Option<String>,
+    /// SASL mechanism (e.g., "SCRAM-SHA-256")
+    pub sasl_mechanism: Option<String>,
+    /// SASL username
+    pub sasl_username: Option<String>,
+    /// SASL password
+    pub sasl_password: Option<String>,
 }
 
 impl Default for KafkaConfig {
@@ -33,6 +42,10 @@ impl Default for KafkaConfig {
             linger_ms: Some(10),
             batch_size: Some(16384),
             timeout_ms: 250,
+            security_protocol: None,
+            sasl_mechanism: None,
+            sasl_username: None,
+            sasl_password: None,
         }
     }
 }
@@ -84,6 +97,20 @@ impl KafkaTransport {
 
         if let Some(batch_size) = config.batch_size {
             client_config.set("batch.size", batch_size.to_string());
+        }
+
+        // SASL Configuration (optional)
+        if let Some(protocol) = &config.security_protocol {
+            client_config.set("security.protocol", protocol);
+        }
+        if let Some(mechanism) = &config.sasl_mechanism {
+            client_config.set("sasl.mechanism", mechanism);
+        }
+        if let Some(username) = &config.sasl_username {
+            client_config.set("sasl.username", username);
+        }
+        if let Some(password) = &config.sasl_password {
+            client_config.set("sasl.password", password);
         }
 
         let producer: FutureProducer = client_config
